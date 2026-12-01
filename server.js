@@ -49,7 +49,16 @@ if (missingEnv.length > 0) {
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-if (!UUID_REGEX.test(ADMIN_USER_ID)) {
+const ADMIN_USER_ID_CLEAN = ADMIN_USER_ID.trim();
+
+if (!UUID_REGEX.test(ADMIN_USER_ID_CLEAN)) {
+  console.error("ADMIN_USER_ID inválido:", {
+    configurado: Boolean(ADMIN_USER_ID),
+    tamanho: ADMIN_USER_ID.length,
+    tamanhoAposTrim: ADMIN_USER_ID_CLEAN.length,
+    formatoUUID: UUID_REGEX.test(ADMIN_USER_ID_CLEAN)
+  });
+
   throw new Error("ADMIN_USER_ID inválido.");
 }
 
