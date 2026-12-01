@@ -1,3 +1,4 @@
+const path = require("path");
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
@@ -66,8 +67,6 @@ if (!UUID_REGEX.test(ADMIN_USER_ID_CLEAN)) {
 // 2. CLIENTES SUPABASE
 // ======================================================
 
-// Cliente público: login e cadastro.
-
 const supabasePublic = createClient(
   SUPABASE_URL,
   SUPABASE_ANON_KEY,
@@ -80,9 +79,6 @@ const supabasePublic = createClient(
   }
 );
 
-// Cliente administrativo: somente operações internas.
-// NUNCA enviar essa chave ao frontend.
-
 const supabaseAdmin = createClient(
   SUPABASE_URL,
   SUPABASE_SERVICE_ROLE_KEY,
@@ -94,9 +90,6 @@ const supabaseAdmin = createClient(
     }
   }
 );
-
-// Cliente individual de cada usuário.
-// As operações financeiras respeitam as políticas RLS.
 
 function userClient(token) {
   return createClient(
@@ -118,7 +111,7 @@ function userClient(token) {
 }
 
 // ======================================================
-// 3. CORS
+// 3. CORS E SEGURANÇA
 // ======================================================
 
 const allowedOrigins = (CORS_ORIGINS || "")
@@ -126,42 +119,38 @@ const allowedOrigins = (CORS_ORIGINS || "")
   .map(origin => origin.trim())
   .filter(Boolean);
 
-app.use(cors({
-  origin(origin, callback) {
-    // Requisições sem Origin podem ser chamadas
-    // por ferramentas de API e serviços servidor-servidor.
+app.use((req, res, next) => {
+  cors({
+    origin(origin, callback) {
+      if (!origin) {
+        return callback(null, true);
+      }
 
-    if (!origin) {
-      return callback(null, true);
-    }
+      // Permite requisições da mesma origem (ex: frontend hospedado na Vercel)
+      const host = req.get("host");
+      if (host && (origin === `https://${host}` || origin === `http://${host}`)) {
+        return callback(null, true);
+      }
 
-    if (allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    }
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
 
-    return callback(new Error("Origem não autorizada."));
-  },
-  methods: [
-    "GET",
-    "POST",
-    "PUT",
-    "PATCH",
-    "DELETE",
-    "OPTIONS"
-  ],
-  allowedHeaders: [
-    "Content-Type",
-    "Authorization"
-  ],
-  credentials: false,
-  optionsSuccessStatus: 204
-}));
+      return callback(new Error("Origem não autorizada."));
+    },
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: false,
+    optionsSuccessStatus: 204
+  })(req, res, next);
+});
 
-// ======================================================
-// 4. SEGURANÇA
-// ======================================================
-
-app.use(helmet());
+// CSP desabilitado para permitir <script> e eventos inline (onclick/onsubmit) no index.html
+app.use(
+  helmet({
+    contentSecurityPolicy: false
+  })
+);
 
 app.use(rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -178,27 +167,21 @@ const authLimiter = rateLimit({
 });
 
 // ======================================================
+// 4. ARQUIVOS ESTÁTICOS DO FRONTEND (public/index.html)
+// ======================================================
+
+const publicDir = path.join(__dirname, "public");
+app.use(express.static(publicDir));
+
+// ======================================================
 // 5. VALIDAÇÃO COM ZOD
 // ======================================================
 
 const registerSchema = z.object({
-  full_name: z.string().trim().min(3).max(100),
+  full_name: z.string().trim().min(2).max(100),
   email: z.string().trim().email().max(254),
-  password: z.string()
-    .min(10)
-    .max(72)
-    .regex(/[A-Z]/, "Use uma letra maiúscula.")
-    .regex(/[a-z]/, "Use uma letra minúscula.")
-    .regex(/[0-9]/, "Use um número.")
-    .regex(/[^A-Za-z0-9]/, "Use um caractere especial."),
-  confirm_password: z.string()
-}).refine(
-  data => data.password === data.confirm_password,
-  {
-    message: "As senhas não coincidem.",
-    path: ["confirm_password"]
-  }
-);
+  password: z.string().min(6).max(72)
+});
 
 const loginSchema = z.object({
   email: z.string().trim().email(),
@@ -207,7 +190,7 @@ const loginSchema = z.object({
 
 const transactionSchema = z.object({
   description: z.string().trim().min(2).max(200),
-  amount: z.number().positive().finite(),
+  amount: z.coerce.number().positive().finite(),
   type: z.enum(["income", "expense"]),
   category: z.string().trim().min(2).max(80),
   transaction_date: z.string().date()
@@ -221,7 +204,9 @@ function validate(schema, data) {
   const result = schema.safeParse(data);
 
   if (!result.success) {
-    const error = new Error("Dados inválidos.");
+    const error = new Error(
+      result.error.issues[0]?.message || "Dados inválidos."
+    );
     error.status = 400;
     error.details = result.error.issues;
     throw error;
@@ -256,9 +241,6 @@ async function authenticate(req, res, next) {
       });
     }
 
-    // O Supabase Auth valida a assinatura, a validade
-    // e a identidade associada ao token.
-
     const {
       data: { user },
       error: authError
@@ -269,8 +251,6 @@ async function authenticate(req, res, next) {
         error: "Token inválido ou expirado."
       });
     }
-
-    // Consulta confiável do perfil no servidor.
 
     const { data: profile, error: profileError } =
       await supabaseAdmin
@@ -285,7 +265,7 @@ async function authenticate(req, res, next) {
       });
     }
 
-    const protectedAdmin = user.id === ADMIN_USER_ID;
+    const protectedAdmin = user.id === ADMIN_USER_ID_CLEAN;
 
     if (
       protectedAdmin &&
@@ -302,6 +282,11 @@ async function authenticate(req, res, next) {
       full_name: profile.full_name,
       role: profile.role,
       isProtected: protectedAdmin
+    };
+
+    req.profile = {
+      ...profile,
+      is_protected: protectedAdmin
     };
 
     req.token = token;
@@ -329,10 +314,10 @@ function requireAdmin(req, res, next) {
 }
 
 // ======================================================
-// 8. ROTA INICIAL
+// 8. STATUS DA API
 // ======================================================
 
-app.get("/", (req, res) => {
+app.get("/api", (req, res) => {
   res.json({
     name: "Sistema Financeiro API",
     status: "online",
@@ -352,17 +337,12 @@ app.get("/api/health", (req, res) => {
 // 9. AUTENTICAÇÃO
 // ======================================================
 
-// CADASTRO
-
 app.post(
   "/api/auth/register",
   authLimiter,
   async (req, res, next) => {
     try {
       const data = validate(registerSchema, req.body);
-
-      // role e is_protected não são aceitos do cliente.
-      // A trigger do banco deverá criar role = user.
 
       const { data: result, error } =
         await supabasePublic.auth.signUp({
@@ -406,8 +386,6 @@ app.post(
   }
 );
 
-// LOGIN
-
 app.post(
   "/api/auth/login",
   authLimiter,
@@ -441,7 +419,7 @@ app.post(
       }
 
       if (
-        result.user.id === ADMIN_USER_ID &&
+        result.user.id === ADMIN_USER_ID_CLEAN &&
         (profile.role !== "admin" || !profile.is_protected)
       ) {
         return res.status(403).json({
@@ -459,7 +437,7 @@ app.post(
           full_name: profile.full_name,
           email: profile.email,
           role: profile.role,
-          is_protected: profile.id === ADMIN_USER_ID
+          is_protected: profile.id === ADMIN_USER_ID_CLEAN
         }
       });
 
@@ -468,8 +446,6 @@ app.post(
     }
   }
 );
-
-// LOGOUT
 
 app.post(
   "/api/auth/logout",
@@ -498,19 +474,16 @@ app.post(
   }
 );
 
-// USUÁRIO AUTENTICADO
-
 app.get("/api/auth/me", authenticate, (req, res) => {
   res.json({
-    user: req.user
+    user: req.user,
+    profile: req.profile
   });
 });
 
 // ======================================================
 // 10. TRANSAÇÕES
 // ======================================================
-
-// LISTAR
 
 app.get(
   "/api/transactions",
@@ -580,8 +553,6 @@ app.get(
   }
 );
 
-// CONSULTAR UMA TRANSAÇÃO
-
 app.get(
   "/api/transactions/:id",
   authenticate,
@@ -614,8 +585,6 @@ app.get(
   }
 );
 
-// CRIAR
-
 app.post(
   "/api/transactions",
   authenticate,
@@ -644,8 +613,6 @@ app.post(
     }
   }
 );
-
-// EDITAR
 
 app.put(
   "/api/transactions/:id",
@@ -695,8 +662,6 @@ app.put(
     }
   }
 );
-
-// EXCLUIR
 
 app.delete(
   "/api/transactions/:id",
@@ -750,9 +715,6 @@ app.get(
       let offset = 0;
       const batchSize = 1000;
 
-      // Paginação para não limitar o cálculo
-      // às primeiras 1.000 transações.
-
       while (true) {
         const { data, error } = await req.db
           .from("transactions")
@@ -799,14 +761,10 @@ app.get(
 // 12. ADMINISTRAÇÃO
 // ======================================================
 
-// TODAS AS ROTAS ABAIXO EXIGEM ADMINISTRADOR.
-
 const adminRouter = express.Router();
 
 adminRouter.use(authenticate);
 adminRouter.use(requireAdmin);
-
-// LISTAR USUÁRIOS
 
 adminRouter.get("/users", async (req, res, next) => {
   try {
@@ -832,7 +790,7 @@ adminRouter.get("/users", async (req, res, next) => {
     return res.json({
       users: data.map(user => ({
         ...user,
-        is_protected: user.id === ADMIN_USER_ID
+        is_protected: user.id === ADMIN_USER_ID_CLEAN
       })),
       pagination: {
         page,
@@ -846,8 +804,6 @@ adminRouter.get("/users", async (req, res, next) => {
     next(error);
   }
 });
-
-// CONSULTAR USUÁRIO
 
 adminRouter.get("/users/:id", async (req, res, next) => {
   try {
@@ -885,7 +841,7 @@ adminRouter.get("/users/:id", async (req, res, next) => {
     return res.json({
       user: {
         ...user,
-        is_protected: user.id === ADMIN_USER_ID,
+        is_protected: user.id === ADMIN_USER_ID_CLEAN,
         transactions_count: count
       }
     });
@@ -894,8 +850,6 @@ adminRouter.get("/users/:id", async (req, res, next) => {
     next(error);
   }
 });
-
-// ALTERAR FUNÇÃO
 
 adminRouter.patch(
   "/users/:id/role",
@@ -911,7 +865,7 @@ adminRouter.patch(
 
       const data = validate(roleSchema, req.body);
 
-      if (id === ADMIN_USER_ID) {
+      if (id === ADMIN_USER_ID_CLEAN) {
         return res.status(403).json({
           error: "O administrador principal é protegido."
         });
@@ -962,8 +916,6 @@ adminRouter.patch(
   }
 );
 
-// EXCLUIR USUÁRIO COMUM
-
 adminRouter.delete(
   "/users/:id",
   async (req, res, next) => {
@@ -976,7 +928,7 @@ adminRouter.delete(
         });
       }
 
-      if (id === ADMIN_USER_ID) {
+      if (id === ADMIN_USER_ID_CLEAN) {
         return res.status(403).json({
           error: "O administrador principal não pode ser removido."
         });
@@ -1003,10 +955,6 @@ adminRouter.delete(
         });
       }
 
-      // Exclusão pelo Supabase Auth.
-      // A integridade do banco deverá estar configurada
-      // para tratar os registros relacionados.
-
       const { error } = await supabaseAdmin.auth.admin.deleteUser(
         id
       );
@@ -1026,8 +974,16 @@ adminRouter.delete(
 app.use("/api/admin", adminRouter);
 
 // ======================================================
-// 13. ROTA NÃO ENCONTRADA
+// 13. FALLBACK DO FRONTEND / ROTA NÃO ENCONTRADA
 // ======================================================
+
+app.get("*", (req, res, next) => {
+  if (req.path.startsWith("/api")) {
+    return next();
+  }
+
+  return res.sendFile(path.join(publicDir, "index.html"));
+});
 
 app.use((req, res) => {
   res.status(404).json({
@@ -1048,7 +1004,6 @@ app.use((error, req, res, next) => {
   const status = error.status || 500;
 
   if (status >= 500) {
-    // Não registrar tokens, senhas ou chaves.
     console.error("Erro interno:", error.message);
   }
 
@@ -1064,12 +1019,8 @@ app.use((error, req, res, next) => {
 // 15. INICIALIZAÇÃO E EXPORTAÇÃO
 // ======================================================
 
-// A Vercel identifica o Express pelo server.js
-// e executa a aplicação como função serverless.
-
 module.exports = app;
 
-// Permite execução local caso seja utilizada futuramente.
 if (require.main === module) {
   app.listen(PORT, () => {
     console.log(`Servidor iniciado na porta ${PORT}`);
