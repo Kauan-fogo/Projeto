@@ -24,13 +24,26 @@ const {
   CORS_ORIGINS
 } = process.env;
 
-if (
-  !SUPABASE_URL ||
-  !SUPABASE_ANON_KEY ||
-  !SUPABASE_SERVICE_ROLE_KEY ||
-  !ADMIN_USER_ID
-) {
-  throw new Error("Configure as variáveis de ambiente da Vercel.");
+const requiredEnv = [
+  "SUPABASE_URL",
+  "SUPABASE_ANON_KEY",
+  "SUPABASE_SERVICE_ROLE_KEY",
+  "ADMIN_USER_ID"
+];
+
+const missingEnv = requiredEnv.filter(
+  name => !process.env[name] || !process.env[name].trim()
+);
+
+if (missingEnv.length > 0) {
+  console.error(
+    "Variáveis de ambiente ausentes:",
+    missingEnv.join(", ")
+  );
+
+  throw new Error(
+    `Variáveis de ambiente ausentes: ${missingEnv.join(", ")}`
+  );
 }
 
 const UUID_REGEX =
