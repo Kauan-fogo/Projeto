@@ -12,6 +12,7 @@ const { z } = require("zod");
 
 const app = express();
 
+app.set("trust proxy", 1);
 app.disable("x-powered-by");
 app.use(express.json({ limit: "20kb" }));
 
@@ -977,7 +978,7 @@ app.use("/api/admin", adminRouter);
 // 13. FALLBACK DO FRONTEND / ROTA NÃO ENCONTRADA
 // ======================================================
 
-app.get("*", (req, res, next) => {
+app.get("/{*splat}", (req, res, next) => {
   if (req.path.startsWith("/api")) {
     return next();
   }
