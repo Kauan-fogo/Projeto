@@ -864,7 +864,10 @@
     function fillCategorySelect(selected) {
       const select = $("category");
       const current = selected ?? select.value;
-      const names = categories.map(c => c.name);
+      const DEFAULTS = ["Salário", "Alimentação", "Moradia", "Transporte",
+        "Educação", "Saúde", "Lazer", "Investimentos", "Outros"];
+      // se a API não trouxe categorias, usa a lista padrão para não travar o formulário
+      const names = categories.length ? categories.map(c => c.name) : [...DEFAULTS];
       if (current && !names.includes(current)) names.push(current);
       if (names.length === 0) {
         select.innerHTML = '<option value="">Cadastre uma categoria</option>';
