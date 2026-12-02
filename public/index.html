@@ -431,6 +431,10 @@
           + Nova transação
         </button>
 
+        <button class="nav-button" onclick="navigate('categories', this)">
+          ☰ Categorias
+        </button>
+
       </aside>
 
       <main class="main">
@@ -567,15 +571,6 @@
                 <div class="form-group">
                   <label for="category">Categoria</label>
                   <select id="category" required>
-                    <option value="Salário">Salário</option>
-                    <option value="Alimentação">Alimentação</option>
-                    <option value="Moradia">Moradia</option>
-                    <option value="Transporte">Transporte</option>
-                    <option value="Educação">Educação</option>
-                    <option value="Saúde">Saúde</option>
-                    <option value="Lazer">Lazer</option>
-                    <option value="Investimentos">Investimentos</option>
-                    <option value="Outros">Outros</option>
                   </select>
                 </div>
 
@@ -596,6 +591,35 @@
                 </div>
 
               </form>
+            </div>
+          </section>
+
+          <!-- CATEGORIAS -->
+          <section id="categoriesPage" class="page hidden">
+            <div class="panel">
+              <div class="panel-header">
+                <h3 id="categoryFormTitle">Nova categoria</h3>
+              </div>
+
+              <div id="categoryMessage" class="message"></div>
+
+              <form id="categoryForm" class="filters">
+                <input type="hidden" id="categoryId">
+                <input type="text" id="categoryName" placeholder="Nome da categoria"
+                  required minlength="2" maxlength="80" style="min-width:260px">
+                <button type="submit" class="btn" id="saveCategoryButton">Salvar</button>
+                <button type="button" class="btn btn-secondary" onclick="resetCategoryForm()">Cancelar</button>
+              </form>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header"><h3>Categorias cadastradas</h3></div>
+              <div class="table-wrapper">
+                <table style="min-width:300px">
+                  <thead><tr><th>Nome</th><th>Ações</th></tr></thead>
+                  <tbody id="categoriesTable"></tbody>
+                </table>
+              </div>
             </div>
           </section>
 
@@ -675,9 +699,10 @@
         });
       }
 
-      const titles = { dashboard: "Dashboard", transactions: "Transações", newTransaction: "Nova transação" };
+      const titles = { dashboard: "Dashboard", transactions: "Transações", newTransaction: "Nova transação", categories: "Categorias" };
       $("pageTitle").textContent = titles[page] || "FinanceFlow";
       if (page === "transactions") renderTransactions();
+      if (page === "categories") renderCategories();
     }
 
     async function loadTransactions() {
@@ -752,7 +777,7 @@
       $("description").value = item.description || "";
       $("amount").value = item.amount;
       $("transactionType").value = item.type;
-      $("category").value = item.category || "Outros";
+      fillCategorySelect(item.category || "Outros");
       $("transactionDate").value = String(item.transaction_date).slice(0, 10);
       $("transactionFormTitle").textContent = "Editar transação";
       $("saveTransactionButton").textContent = "Salvar alterações";
@@ -819,7 +844,86 @@
       renderRecentTransactions();
     }
 
+
+    /* CATEGORIAS */
+    let categories = [];
+
+    async function loadCategories() {
+      const result = await api("/api/categories");
+      categories = result.categories || [];
+      renderCategories();
+      fillCategorySelect();
+    }
+
+    function fillCategorySelect(selected) {
+      const select = $("category");
+      const current = selected ?? select.value;
+      const names = categories.map(c => c.name);
+      if (current && !names.includes(current)) names.push(current);
+      select.innerHTML = names
+        .map(n => `<option value="${escapeHTML(n)}">${escapeHTML(n)}</option>`).join("");
+      if (current) select.value = current;
+    }
+
+    function renderCategories() {
+      $("categoriesTable").innerHTML = categories.map(c => `
+        <tr>
+          <td>${escapeHTML(c.name)}</td>
+          <td><div class="actions">
+            <button class="btn btn-secondary btn-small" onclick="editCategory('${escapeHTML(c.id)}')">Editar</button>
+            <button class="btn btn-danger btn-small" onclick="deleteCategory('${escapeHTML(c.id)}')">Excluir</button>
+          </div></td>
+        </tr>`).join("") ||
+        `<tr><td colspan="2" class="empty">Nenhuma categoria cadastrada.</td></tr>`;
+    }
+
+    function resetCategoryForm() {
+      $("categoryForm").reset();
+      $("categoryId").value = "";
+      $("categoryFormTitle").textContent = "Nova categoria";
+      hideMessage("categoryMessage");
+    }
+
+    function editCategory(id) {
+      const c = categories.find(x => x.id === id);
+      if (!c) return;
+      $("categoryId").value = c.id;
+      $("categoryName").value = c.name;
+      $("categoryFormTitle").textContent = "Editar categoria";
+      hideMessage("categoryMessage");
+      $("categoryName").focus();
+    }
+
+    async function deleteCategory(id) {
+      if (!confirm("Deseja realmente excluir esta categoria?")) return;
+      try {
+        await api(`/api/categories/${encodeURIComponent(id)}`, { method: "DELETE" });
+        await loadCategories();
+      } catch (error) {
+        showMessage("categoryMessage", error.message);
+      }
+    }
+
+    $("categoryForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const id = $("categoryId").value;
+      const body = { name: $("categoryName").value.trim() };
+      try {
+        if (id) {
+          await api(`/api/categories/${encodeURIComponent(id)}`, { method: "PUT", body });
+        } else {
+          await api("/api/categories", { method: "POST", body });
+        }
+        resetCategoryForm();
+        await loadCategories();
+        await refreshAll();
+      } catch (error) {
+        showMessage("categoryMessage", error.message);
+      }
+    });
+
     async function refreshAll() {
+      if (!categories.length) await loadCategories();
       await loadTransactions();
       await loadDashboard();
     }
