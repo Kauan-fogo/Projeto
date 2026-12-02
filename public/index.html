@@ -849,8 +849,14 @@
     let categories = [];
 
     async function loadCategories() {
-      const result = await api("/api/categories");
-      categories = result.categories || [];
+      try {
+        const result = await api("/api/categories");
+        categories = result.categories || [];
+      } catch (error) {
+        console.error(error);
+        showMessage("transactionMessage",
+          "Não foi possível carregar as categorias: " + error.message);
+      }
       renderCategories();
       fillCategorySelect();
     }
@@ -860,6 +866,10 @@
       const current = selected ?? select.value;
       const names = categories.map(c => c.name);
       if (current && !names.includes(current)) names.push(current);
+      if (names.length === 0) {
+        select.innerHTML = '<option value="">Cadastre uma categoria</option>';
+        return;
+      }
       select.innerHTML = names
         .map(n => `<option value="${escapeHTML(n)}">${escapeHTML(n)}</option>`).join("");
       if (current) select.value = current;
