@@ -454,11 +454,18 @@ app.use((error, req, res, next) => {
   const status = error.status || 500;
 
   if (status >= 500) {
-    console.error("Erro interno:", error.message);
+    console.error("Erro interno:", error.code, error.message, error.details || "");
   }
 
+  // tabela inexistente no Supabase: mostra a causa real na tela
+  const missingTable = ["PGRST205", "42P01"].includes(error.code);
+
   res.status(status).json({
-    error: status >= 500 ? "Erro interno do servidor." : error.message,
+    error: missingTable
+      ? "Tabela não encontrada no banco. Crie a tabela no SQL Editor do Supabase."
+      : status >= 500
+        ? "Erro interno do servidor."
+        : error.message,
     ...(error.details ? { details: error.details } : {})
   });
 });
