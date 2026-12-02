@@ -303,12 +303,23 @@ const categorySchema = z.object({
 
 app.get("/api/categories", async (req, res, next) => {
   try {
-    const { data, error } = await db
-      .from("categories")
-      .select("id, name")
-      .order("name");
+    const list = () => db.from("categories").select("id, name").order("name");
 
+    let { data, error } = await list();
     if (error) throw error;
+
+    // tabela vazia: cria as categorias padrão automaticamente
+    if (data.length === 0) {
+      const defaults = ["Salário", "Alimentação", "Moradia", "Transporte",
+        "Educação", "Saúde", "Lazer", "Investimentos", "Outros"];
+      const { error: seedError } = await db
+        .from("categories")
+        .insert(defaults.map(name => ({ name })));
+      if (seedError) throw seedError;
+      ({ data, error } = await list());
+      if (error) throw error;
+    }
+
     res.json({ categories: data });
   } catch (error) {
     next(error);
