@@ -294,6 +294,137 @@ app.get("/api/dashboard/summary", async (req, res, next) => {
 });
 
 // ======================================================
+// 7.1 CATEGORIAS (CRUD)
+// ======================================================
+
+const categorySchema = z.object({
+  name: z.string().trim().min(2).max(80)
+});
+
+app.get("/api/categories", async (req, res, next) => {
+  try {
+    const { data, error } = await db
+      .from("categories")
+      .select("id, name")
+      .order("name");
+
+    if (error) throw error;
+    res.json({ categories: data });
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.post("/api/categories", async (req, res, next) => {
+  try {
+    const data = validate(categorySchema, req.body);
+
+    const { data: category, error } = await db
+      .from("categories")
+      .insert(data)
+      .select("id, name")
+      .single();
+
+    if (error) {
+      if (error.code === "23505") {
+        return res.status(409).json({ error: "Essa categoria já existe." });
+      }
+      throw error;
+    }
+
+    res.status(201).json({ message: "Categoria criada.", category });
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.put("/api/categories/:id", async (req, res, next) => {
+  try {
+    if (!validUUID(req.params.id)) {
+      return res.status(400).json({ error: "ID inválido." });
+    }
+
+    const data = validate(categorySchema, req.body);
+
+    const { data: old } = await db
+      .from("categories")
+      .select("name")
+      .eq("id", req.params.id)
+      .maybeSingle();
+
+    if (!old) {
+      return res.status(404).json({ error: "Categoria não encontrada." });
+    }
+
+    const { data: category, error } = await db
+      .from("categories")
+      .update(data)
+      .eq("id", req.params.id)
+      .select("id, name")
+      .maybeSingle();
+
+    if (error) {
+      if (error.code === "23505") {
+        return res.status(409).json({ error: "Essa categoria já existe." });
+      }
+      throw error;
+    }
+
+    // mantém as transações antigas ligadas ao novo nome
+    if (old.name !== data.name) {
+      const { error: updError } = await db
+        .from("transactions")
+        .update({ category: data.name })
+        .eq("category", old.name);
+
+      if (updError) throw updError;
+    }
+
+    res.json({ message: "Categoria atualizada.", category });
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.delete("/api/categories/:id", async (req, res, next) => {
+  try {
+    if (!validUUID(req.params.id)) {
+      return res.status(400).json({ error: "ID inválido." });
+    }
+
+    const { data: cat } = await db
+      .from("categories")
+      .select("name")
+      .eq("id", req.params.id)
+      .maybeSingle();
+
+    if (!cat) {
+      return res.status(404).json({ error: "Categoria não encontrada." });
+    }
+
+    const { count, error: countError } = await db
+      .from("transactions")
+      .select("id", { count: "exact", head: true })
+      .eq("category", cat.name);
+
+    if (countError) throw countError;
+
+    if (count > 0) {
+      return res.status(409).json({
+        error: `Não é possível excluir: ${count} transação(ões) usam esta categoria.`
+      });
+    }
+
+    const { error } = await db.from("categories").delete().eq("id", req.params.id);
+    if (error) throw error;
+
+    res.json({ message: "Categoria excluída." });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// ======================================================
 // 8. FALLBACK E ERROS
 // ======================================================
 
