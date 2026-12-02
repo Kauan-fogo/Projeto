@@ -103,6 +103,26 @@ app.get("/api/health", (req, res) => {
 });
 
 // ======================================================
+// DIAGNÓSTICO (abra /api/diagnostico no navegador; remova depois de resolver)
+// ======================================================
+
+app.get("/api/diagnostico", async (req, res) => {
+  const check = async (table) => {
+    const { error } = await db.from(table).select("*", { head: true, count: "exact" }).limit(1);
+    return error
+      ? { ok: false, code: error.code, message: error.message, hint: error.hint }
+      : { ok: true };
+  };
+
+  res.json({
+    supabase_url: SUPABASE_URL,
+    service_key_inicio: SUPABASE_SERVICE_ROLE_KEY.slice(0, 8) + "...",
+    transactions: await check("transactions"),
+    categories: await check("categories")
+  });
+});
+
+// ======================================================
 // 6. TRANSAÇÕES
 // ======================================================
 
@@ -464,7 +484,7 @@ app.use((error, req, res, next) => {
     error: missingTable
       ? "Tabela não encontrada no banco. Crie a tabela no SQL Editor do Supabase."
       : status >= 500
-        ? "Erro interno do servidor."
+        ? `Erro no servidor: ${error.message || "desconhecido"}`
         : error.message,
     ...(error.details ? { details: error.details } : {})
   });
