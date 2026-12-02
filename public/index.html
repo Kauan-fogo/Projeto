@@ -82,111 +82,6 @@
       border-radius: 6px;
     }
 
-    /* AUTENTICAÇÃO */
-
-    #authScreen {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: linear-gradient(135deg, #0f172a, #1e40af);
-    }
-
-    .auth-card {
-      width: 100%;
-      max-width: 420px;
-      background: white;
-      border-radius: 16px;
-      padding: 35px;
-      box-shadow: 0 20px 50px #0003;
-    }
-
-    .auth-logo {
-      text-align: center;
-      margin-bottom: 28px;
-    }
-
-    .auth-logo h1 {
-      color: var(--primary);
-      font-size: 28px;
-      margin-bottom: 8px;
-    }
-
-    .auth-logo p {
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    .auth-card h2 {
-      margin-bottom: 20px;
-      font-size: 21px;
-    }
-
-    .form-group {
-      margin-bottom: 16px;
-    }
-
-    .form-group label {
-      display: block;
-      margin-bottom: 7px;
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    .form-group input,
-    .form-group select {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      outline: none;
-      background: white;
-    }
-
-    .form-group input:focus,
-    .form-group select:focus {
-      border-color: var(--primary);
-    }
-
-    .auth-card .btn {
-      width: 100%;
-      margin-top: 5px;
-    }
-
-    .auth-switch {
-      text-align: center;
-      margin-top: 20px;
-      font-size: 14px;
-      color: var(--muted);
-    }
-
-    .auth-switch button {
-      background: none;
-      color: var(--primary);
-      font-weight: bold;
-    }
-
-    .message {
-      padding: 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      margin-bottom: 15px;
-      display: none;
-    }
-
-    .message.error {
-      display: block;
-      color: #991b1b;
-      background: #fee2e2;
-    }
-
-    .message.success {
-      display: block;
-      color: #166534;
-      background: #dcfce7;
-    }
-
     /* APLICAÇÃO */
 
     #appScreen {
@@ -240,23 +135,6 @@
     .nav-button.active {
       background: #263449;
       color: white;
-    }
-
-    .sidebar-user {
-      border-top: 1px solid #334155;
-      margin-top: 35px;
-      padding: 20px 12px 0;
-    }
-
-    .sidebar-user strong {
-      display: block;
-      font-size: 14px;
-      margin-bottom: 5px;
-      word-break: break-word;
-    }
-
-    .sidebar-user small {
-      color: #94a3b8;
     }
 
     .main {
@@ -465,17 +343,6 @@
       flex-wrap: wrap;
     }
 
-    /* ADMIN */
-
-    .admin-info {
-      padding: 14px;
-      background: #eff6ff;
-      color: #1e40af;
-      border-radius: 8px;
-      margin-bottom: 20px;
-      font-size: 13px;
-    }
-
     /* RESPONSIVIDADE */
 
     @media (max-width: 850px) {
@@ -516,11 +383,7 @@
         padding: 10px;
       }
 
-      .sidebar-user {
-        display: none;
-      }
-
-      .topbar {
+        .topbar {
         padding: 0 18px;
         height: 60px;
       }
@@ -541,88 +404,14 @@
         grid-column: auto;
       }
 
-      .auth-card {
-        padding: 25px;
-      }
     }
   </style>
 </head>
 
 <body>
 
-  <!-- AUTENTICAÇÃO -->
-  <section id="authScreen">
-    <div class="auth-card">
-
-      <div class="auth-logo">
-        <h1>FinanceFlow</h1>
-        <p>Seu controle financeiro em um só lugar</p>
-      </div>
-
-      <div id="loginBox">
-        <h2>Entrar na conta</h2>
-
-        <div id="loginMessage" class="message"></div>
-
-        <form id="loginForm">
-          <div class="form-group">
-            <label for="loginEmail">E-mail</label>
-            <input id="loginEmail" type="email" required>
-          </div>
-
-          <div class="form-group">
-            <label for="loginPassword">Senha</label>
-            <input id="loginPassword" type="password" required>
-          </div>
-
-          <button class="btn" type="submit" id="loginButton">
-            Entrar
-          </button>
-        </form>
-
-        <div class="auth-switch">
-          Não possui uma conta?
-          <button onclick="showRegister()">Cadastre-se</button>
-        </div>
-      </div>
-
-      <div id="registerBox" class="hidden">
-        <h2>Criar conta</h2>
-
-        <div id="registerMessage" class="message"></div>
-
-        <form id="registerForm">
-          <div class="form-group">
-            <label for="registerName">Nome completo</label>
-            <input id="registerName" type="text" required minlength="2">
-          </div>
-
-          <div class="form-group">
-            <label for="registerEmail">E-mail</label>
-            <input id="registerEmail" type="email" required>
-          </div>
-
-          <div class="form-group">
-            <label for="registerPassword">Senha</label>
-            <input id="registerPassword" type="password" required minlength="6">
-          </div>
-
-          <button class="btn" type="submit" id="registerButton">
-            Criar minha conta
-          </button>
-        </form>
-
-        <div class="auth-switch">
-          Já possui uma conta?
-          <button onclick="showLogin()">Fazer login</button>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
   <!-- APLICAÇÃO -->
-  <section id="appScreen" class="hidden">
+  <section id="appScreen">
     <div class="layout">
 
       <aside class="sidebar">
@@ -642,27 +431,12 @@
           + Nova transação
         </button>
 
-        <div id="adminMenu" class="hidden">
-          <div class="nav-label">Administração</div>
-          <button class="nav-button" onclick="navigate('admin', this)">
-            ⚙ Gerenciar usuários
-          </button>
-        </div>
-
-        <div class="sidebar-user">
-          <strong id="sidebarName">Usuário</strong>
-          <small id="sidebarRole">Usuário comum</small>
-          <button class="nav-button" style="margin-top:15px" onclick="logout()">
-            ↪ Sair da conta
-          </button>
-        </div>
       </aside>
 
       <main class="main">
 
         <header class="topbar">
           <h2 id="pageTitle">Dashboard</h2>
-          <div class="topbar-user" id="topbarEmail"></div>
         </header>
 
         <div class="content">
@@ -671,7 +445,7 @@
           <section id="dashboardPage" class="page">
 
             <div class="welcome">
-              <h2>Olá, <span id="welcomeName">Usuário</span>!</h2>
+              <h2>Olá!</h2>
               <p>Acompanhe a situação das suas finanças.</p>
             </div>
 
@@ -825,378 +599,90 @@
             </div>
           </section>
 
-          <!-- ADMINISTRAÇÃO -->
-          <section id="adminPage" class="page hidden">
-            <div class="panel">
-              <div class="panel-header">
-                <h3>Gerenciamento de usuários</h3>
-                <button class="btn btn-secondary btn-small"
-                  onclick="loadAdminUsers()">
-                  Atualizar lista
-                </button>
-              </div>
-
-              <div class="admin-info">
-                Área exclusiva para administradores. Usuários comuns não
-                podem acessar esta página nem alterar suas próprias permissões.
-              </div>
-
-              <div id="adminMessage" class="message"></div>
-
-              <div class="table-wrapper">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Nome</th>
-                      <th>E-mail</th>
-                      <th>Permissão</th>
-                      <th>Protegido</th>
-                      <th>Ações</th>
-                    </tr>
-                  </thead>
-                  <tbody id="usersTable"></tbody>
-                </table>
-              </div>
-            </div>
-          </section>
-
         </div>
       </main>
     </div>
   </section>
 
   <script>
-    /* =========================================
-       CONFIGURAÇÃO DA API
-    ========================================= */
-
-    // Se frontend e backend estiverem no mesmo projeto Vercel,
-    // deixe vazio. Se estiverem separados, informe a URL do backend.
     const API_BASE = "";
-
-    let token = sessionStorage.getItem("finance_token") || "";
-    let currentUser = null;
-    let currentProfile = null;
     let transactions = [];
 
     const $ = (id) => document.getElementById(id);
 
-    /* =========================================
-       FUNÇÕES AUXILIARES
-    ========================================= */
-
     function money(value) {
-      return Number(value || 0).toLocaleString("pt-BR", {
-        style: "currency",
-        currency: "BRL"
-      });
+      return Number(value || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     }
 
     function escapeHTML(value) {
-      return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-      })[char]);
+      return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      })[c]);
     }
 
-    function showMessage(elementId, message, type = "error") {
-      const element = $(elementId);
-      element.textContent = message;
-      element.className = "message " + type;
+    function showMessage(id, message, type = "error") {
+      const el = $(id);
+      el.textContent = message;
+      el.className = "message " + type;
     }
 
-    function hideMessage(elementId) {
-      const element = $(elementId);
-      element.textContent = "";
-      element.className = "message";
+    function hideMessage(id) {
+      const el = $(id);
+      el.textContent = "";
+      el.className = "message";
     }
 
     function formatDate(date) {
       if (!date) return "-";
-
-      const value = String(date).slice(0, 10);
-      const parts = value.split("-");
-
-      if (parts.length !== 3) return value;
-
-      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      const p = String(date).slice(0, 10).split("-");
+      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : String(date);
     }
 
     function today() {
       const now = new Date();
-      const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
-      return local.toISOString().slice(0, 10);
+      return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     }
 
     async function api(path, options = {}) {
-      const headers = {
-        ...(options.headers || {})
-      };
-
+      const headers = { ...(options.headers || {}) };
       let body = options.body;
-
       if (body && typeof body !== "string") {
         headers["Content-Type"] = "application/json";
         body = JSON.stringify(body);
       }
-
-      if (token) {
-        headers.Authorization = `Bearer ${token}`;
-      }
-
-      const response = await fetch(API_BASE + path, {
-        ...options,
-        headers,
-        body
-      });
-
+      const response = await fetch(API_BASE + path, { ...options, headers, body });
       const text = await response.text();
       let data = {};
-
-      try {
-        data = text ? JSON.parse(text) : {};
-      } catch {
-        data = { message: text };
-      }
-
+      try { data = text ? JSON.parse(text) : {}; } catch { data = { message: text }; }
       if (!response.ok) {
-        if (response.status === 401) {
-          token = "";
-          sessionStorage.removeItem("finance_token");
-        }
-
-        throw new Error(
-          data.message || data.error || "Não foi possível concluir a operação."
-        );
+        throw new Error(data.message || data.error || "Não foi possível concluir a operação.");
       }
-
       return data;
     }
 
-    function getArray(data, key) {
-      if (Array.isArray(data)) return data;
-      if (Array.isArray(data?.[key])) return data[key];
-      if (Array.isArray(data?.data)) return data.data;
-      return [];
-    }
-
-    /* =========================================
-       TELAS DE LOGIN E CADASTRO
-    ========================================= */
-
-    function showLogin() {
-      $("loginBox").classList.remove("hidden");
-      $("registerBox").classList.add("hidden");
-      hideMessage("loginMessage");
-      hideMessage("registerMessage");
-    }
-
-    function showRegister() {
-      $("loginBox").classList.add("hidden");
-      $("registerBox").classList.remove("hidden");
-      hideMessage("loginMessage");
-      hideMessage("registerMessage");
-    }
-
-    $("loginForm").addEventListener("submit", async (event) => {
-      event.preventDefault();
-
-      const button = $("loginButton");
-      button.disabled = true;
-      button.textContent = "Entrando...";
-      hideMessage("loginMessage");
-
-      try {
-        const result = await api("/api/auth/login", {
-          method: "POST",
-          body: {
-            email: $("loginEmail").value.trim(),
-            password: $("loginPassword").value
-          }
-        });
-
-        const accessToken =
-          result.access_token ||
-          result.session?.access_token ||
-          result.data?.session?.access_token;
-
-        if (!accessToken) {
-          throw new Error("O backend não retornou o token de acesso.");
-        }
-
-        token = accessToken;
-        sessionStorage.setItem("finance_token", token);
-
-        await initializeApp();
-
-      } catch (error) {
-        showMessage("loginMessage", error.message);
-      } finally {
-        button.disabled = false;
-        button.textContent = "Entrar";
-      }
-    });
-
-    $("registerForm").addEventListener("submit", async (event) => {
-      event.preventDefault();
-
-      const button = $("registerButton");
-      button.disabled = true;
-      button.textContent = "Criando conta...";
-      hideMessage("registerMessage");
-
-      try {
-        await api("/api/auth/register", {
-          method: "POST",
-          body: {
-            full_name: $("registerName").value.trim(),
-            email: $("registerEmail").value.trim(),
-            password: $("registerPassword").value
-          }
-        });
-
-        showMessage(
-          "registerMessage",
-          "Cadastro realizado! Faça login para acessar sua conta.",
-          "success"
-        );
-
-        $("registerForm").reset();
-
-      } catch (error) {
-        showMessage("registerMessage", error.message);
-      } finally {
-        button.disabled = false;
-        button.textContent = "Criar minha conta";
-      }
-    });
-
-    /* =========================================
-       INICIALIZAÇÃO
-    ========================================= */
-
-    async function initializeApp() {
-      try {
-        const result = await api("/api/auth/me");
-
-        currentUser = result.user || result.data?.user || null;
-        currentProfile = result.profile || result.data?.profile || currentUser || null;
-
-        if (!currentUser || !currentProfile) {
-          throw new Error("Não foi possível carregar o perfil do usuário.");
-        }
-
-        $("authScreen").classList.add("hidden");
-        $("appScreen").classList.remove("hidden");
-
-        const name = currentProfile.full_name || currentUser.email || "Usuário";
-        const role = currentProfile.role || "user";
-
-        $("sidebarName").textContent = name;
-        $("sidebarRole").textContent =
-          role === "admin" ? "Administrador" : "Usuário comum";
-
-        $("welcomeName").textContent = name.split(" ")[0];
-        $("topbarEmail").textContent = currentUser.email || "";
-
-        $("adminMenu").classList.toggle("hidden", role !== "admin");
-
-        await loadTransactions();
-        await loadDashboard();
-
-        navigate("dashboard");
-
-      } catch (error) {
-        token = "";
-        sessionStorage.removeItem("finance_token");
-
-        $("appScreen").classList.add("hidden");
-        $("authScreen").classList.remove("hidden");
-
-        showMessage("loginMessage", error.message);
-      }
-    }
-
-    async function logout() {
-      try {
-        await api("/api/auth/logout", { method: "POST" });
-      } catch (error) {
-        console.warn("Não foi possível encerrar a sessão no servidor:", error.message);
-      }
-
-      token = "";
-      currentUser = null;
-      currentProfile = null;
-      transactions = [];
-
-      sessionStorage.removeItem("finance_token");
-
-      $("appScreen").classList.add("hidden");
-      $("authScreen").classList.remove("hidden");
-
-      $("loginForm").reset();
-      showLogin();
-    }
-
-    /* =========================================
-       NAVEGAÇÃO
-    ========================================= */
-
     function navigate(page, button = null) {
-      if (page === "admin" && currentProfile?.role !== "admin") {
-        alert("Acesso permitido somente para administradores.");
-        return;
-      }
-
-      document.querySelectorAll(".page").forEach(section => {
-        section.classList.add("hidden");
-      });
-
+      document.querySelectorAll(".page").forEach(s => s.classList.add("hidden"));
       const target = $(page + "Page");
-
       if (!target) return;
-
       target.classList.remove("hidden");
 
-      document.querySelectorAll(".nav-button").forEach(item => {
-        item.classList.remove("active");
-      });
-
+      document.querySelectorAll(".nav-button").forEach(i => i.classList.remove("active"));
       if (button) {
         button.classList.add("active");
       } else {
-        const buttons = document.querySelectorAll(".nav-button");
-
-        buttons.forEach(item => {
-          if (item.getAttribute("onclick")?.includes(`'${page}'`)) {
-            item.classList.add("active");
-          }
+        document.querySelectorAll(".nav-button").forEach(i => {
+          if (i.getAttribute("onclick")?.includes(`'${page}'`)) i.classList.add("active");
         });
       }
 
-      const titles = {
-        dashboard: "Dashboard",
-        transactions: "Transações",
-        newTransaction: "Nova transação",
-        admin: "Gerenciar usuários"
-      };
-
+      const titles = { dashboard: "Dashboard", transactions: "Transações", newTransaction: "Nova transação" };
       $("pageTitle").textContent = titles[page] || "FinanceFlow";
-
       if (page === "transactions") renderTransactions();
-      if (page === "admin") loadAdminUsers();
     }
-
-    /* =========================================
-       TRANSAÇÕES
-    ========================================= */
 
     async function loadTransactions() {
       const result = await api("/api/transactions");
-      transactions = getArray(result, "transactions");
+      transactions = result.transactions || [];
       renderTransactions();
     }
 
@@ -1204,82 +690,49 @@
       const type = $("typeFilter").value;
       const search = $("searchFilter").value.toLowerCase();
 
-      const filtered = transactions.filter(item => {
-        const matchesType = type === "all" || item.type === type;
-        const matchesSearch =
-          (item.description || "").toLowerCase().includes(search);
-
-        return matchesType && matchesSearch;
-      });
+      const filtered = transactions.filter(item =>
+        (type === "all" || item.type === type) &&
+        (item.description || "").toLowerCase().includes(search)
+      );
 
       const html = filtered.map(item => {
         const isIncome = item.type === "income";
-
         return `
           <tr>
             <td>${escapeHTML(item.description)}</td>
             <td>${escapeHTML(item.category || "Outros")}</td>
             <td>${formatDate(item.transaction_date)}</td>
-            <td>
-              <span class="tag ${isIncome ? "tag-income" : "tag-expense"}">
-                ${isIncome ? "Receita" : "Despesa"}
-              </span>
-            </td>
-            <td class="${isIncome ? "income" : "expense"}">
-              ${isIncome ? "+" : "-"} ${money(item.amount)}
-            </td>
+            <td><span class="tag ${isIncome ? "tag-income" : "tag-expense"}">${isIncome ? "Receita" : "Despesa"}</span></td>
+            <td class="${isIncome ? "income" : "expense"}">${isIncome ? "+" : "-"} ${money(item.amount)}</td>
             <td>
               <div class="actions">
-                <button class="btn btn-secondary btn-small"
-                  onclick="editTransaction('${escapeHTML(item.id)}')">
-                  Editar
-                </button>
-                <button class="btn btn-danger btn-small"
-                  onclick="deleteTransaction('${escapeHTML(item.id)}')">
-                  Excluir
-                </button>
+                <button class="btn btn-secondary btn-small" onclick="editTransaction('${escapeHTML(item.id)}')">Editar</button>
+                <button class="btn btn-danger btn-small" onclick="deleteTransaction('${escapeHTML(item.id)}')">Excluir</button>
               </div>
             </td>
-          </tr>
-        `;
+          </tr>`;
       }).join("");
 
       $("transactionsTable").innerHTML =
-        html || `<tr><td colspan="6" class="empty">
-          Nenhuma transação encontrada.
-        </td></tr>`;
+        html || `<tr><td colspan="6" class="empty">Nenhuma transação encontrada.</td></tr>`;
     }
 
     function renderRecentTransactions() {
       const recent = [...transactions]
-        .sort((a, b) =>
-          String(b.transaction_date).localeCompare(String(a.transaction_date))
-        )
+        .sort((a, b) => String(b.transaction_date).localeCompare(String(a.transaction_date)))
         .slice(0, 5);
 
       $("recentTransactions").innerHTML = recent.map(item => {
         const isIncome = item.type === "income";
-
         return `
           <tr>
             <td>${escapeHTML(item.description)}</td>
             <td>${escapeHTML(item.category || "Outros")}</td>
             <td>${formatDate(item.transaction_date)}</td>
-            <td>
-              <span class="tag ${isIncome ? "tag-income" : "tag-expense"}">
-                ${isIncome ? "Receita" : "Despesa"}
-              </span>
-            </td>
-            <td class="${isIncome ? "income" : "expense"}">
-              ${money(item.amount)}
-            </td>
-          </tr>
-        `;
-      }).join("") || `
-        <tr><td colspan="5" class="empty">
-          Você ainda não possui transações.
-        </td></tr>
-      `;
+            <td><span class="tag ${isIncome ? "tag-income" : "tag-expense"}">${isIncome ? "Receita" : "Despesa"}</span></td>
+            <td class="${isIncome ? "income" : "expense"}">${money(item.amount)}</td>
+          </tr>`;
+      }).join("") || `<tr><td colspan="5" class="empty">Você ainda não possui transações.</td></tr>`;
     }
 
     function resetTransactionForm() {
@@ -1292,12 +745,8 @@
     }
 
     function editTransaction(id) {
-      const item = transactions.find(transaction => transaction.id === id);
-
-      if (!item) {
-        alert("Transação não encontrada.");
-        return;
-      }
+      const item = transactions.find(t => t.id === id);
+      if (!item) { alert("Transação não encontrada."); return; }
 
       $("transactionId").value = item.id;
       $("description").value = item.description || "";
@@ -1305,7 +754,6 @@
       $("transactionType").value = item.type;
       $("category").value = item.category || "Outros";
       $("transactionDate").value = String(item.transaction_date).slice(0, 10);
-
       $("transactionFormTitle").textContent = "Editar transação";
       $("saveTransactionButton").textContent = "Salvar alterações";
       hideMessage("transactionMessage");
@@ -1314,14 +762,9 @@
 
     async function deleteTransaction(id) {
       if (!confirm("Deseja realmente excluir esta transação?")) return;
-
       try {
-        await api(`/api/transactions/${encodeURIComponent(id)}`, {
-          method: "DELETE"
-        });
-
-        await loadTransactions();
-        await loadDashboard();
+        await api(`/api/transactions/${encodeURIComponent(id)}`, { method: "DELETE" });
+        await refreshAll();
       } catch (error) {
         alert(error.message);
       }
@@ -1329,7 +772,6 @@
 
     $("transactionForm").addEventListener("submit", async (event) => {
       event.preventDefault();
-
       const button = $("saveTransactionButton");
       button.disabled = true;
       button.textContent = "Salvando...";
@@ -1346,20 +788,12 @@
 
       try {
         if (id) {
-          await api(`/api/transactions/${encodeURIComponent(id)}`, {
-            method: "PUT",
-            body: payload
-          });
+          await api(`/api/transactions/${encodeURIComponent(id)}`, { method: "PUT", body: payload });
         } else {
-          await api("/api/transactions", {
-            method: "POST",
-            body: payload
-          });
+          await api("/api/transactions", { method: "POST", body: payload });
         }
-
         resetTransactionForm();
-        await loadTransactions();
-        await loadDashboard();
+        await refreshAll();
         navigate("transactions");
       } catch (error) {
         showMessage("transactionMessage", error.message);
@@ -1369,134 +803,29 @@
       }
     });
 
-    /* =========================================
-       DASHBOARD
-    ========================================= */
-
     async function loadDashboard() {
       try {
-        const summary = await api("/api/dashboard/summary");
-
-        $("balanceValue").textContent = money(summary.balance);
-        $("incomeValue").textContent = money(summary.received);
-        $("expenseValue").textContent = money(summary.expenses);
+        const s = await api("/api/dashboard/summary");
+        $("balanceValue").textContent = money(s.balance);
+        $("incomeValue").textContent = money(s.received);
+        $("expenseValue").textContent = money(s.expenses);
       } catch {
-        const received = transactions
-          .filter(t => t.type === "income")
-          .reduce((acc, t) => acc + Number(t.amount || 0), 0);
-
-        const expenses = transactions
-          .filter(t => t.type === "expense")
-          .reduce((acc, t) => acc + Number(t.amount || 0), 0);
-
+        const received = transactions.filter(t => t.type === "income").reduce((a, t) => a + Number(t.amount || 0), 0);
+        const expenses = transactions.filter(t => t.type === "expense").reduce((a, t) => a + Number(t.amount || 0), 0);
         $("balanceValue").textContent = money(received - expenses);
         $("incomeValue").textContent = money(received);
         $("expenseValue").textContent = money(expenses);
       }
-
       renderRecentTransactions();
     }
 
-    /* =========================================
-       ADMINISTRAÇÃO
-    ========================================= */
-
-    async function loadAdminUsers() {
-      hideMessage("adminMessage");
-
-      try {
-        const result = await api("/api/admin/users");
-        const users = getArray(result, "users");
-
-        $("usersTable").innerHTML = users.map(user => {
-          const isAdmin = user.role === "admin";
-          const isProtected = Boolean(user.is_protected);
-
-          return `
-            <tr>
-              <td>${escapeHTML(user.full_name || "-")}</td>
-              <td>${escapeHTML(user.email || "-")}</td>
-              <td>
-                <span class="tag ${isAdmin ? "tag-admin" : "tag-user"}">
-                  ${isAdmin ? "Admin" : "Usuário"}
-                </span>
-              </td>
-              <td>${isProtected ? "Sim" : "Não"}</td>
-              <td>
-                <div class="actions">
-                  ${
-                    isProtected
-                      ? `<span style="color:#64748b;font-size:12px;">Protegido</span>`
-                      : `
-                        <button class="btn btn-secondary btn-small"
-                          onclick="toggleUserRole('${escapeHTML(user.id)}', '${isAdmin ? "user" : "admin"}')">
-                          ${isAdmin ? "Tornar usuário" : "Tornar admin"}
-                        </button>
-                        ${
-                          !isAdmin
-                            ? `<button class="btn btn-danger btn-small"
-                                onclick="deleteAdminUser('${escapeHTML(user.id)}')">
-                                Excluir
-                              </button>`
-                            : ""
-                        }
-                      `
-                  }
-                </div>
-              </td>
-            </tr>
-          `;
-        }).join("") || `
-          <tr><td colspan="5" class="empty">Nenhum usuário encontrado.</td></tr>
-        `;
-      } catch (error) {
-        showMessage("adminMessage", error.message);
-      }
+    async function refreshAll() {
+      await loadTransactions();
+      await loadDashboard();
     }
-
-    async function toggleUserRole(userId, nextRole) {
-      hideMessage("adminMessage");
-
-      try {
-        await api(`/api/admin/users/${encodeURIComponent(userId)}/role`, {
-          method: "PATCH",
-          body: { role: nextRole }
-        });
-
-        showMessage("adminMessage", "Permissão atualizada com sucesso.", "success");
-        await loadAdminUsers();
-      } catch (error) {
-        showMessage("adminMessage", error.message);
-      }
-    }
-
-    async function deleteAdminUser(userId) {
-      if (!confirm("Deseja realmente excluir este usuário?")) return;
-      hideMessage("adminMessage");
-
-      try {
-        await api(`/api/admin/users/${encodeURIComponent(userId)}`, {
-          method: "DELETE"
-        });
-
-        showMessage("adminMessage", "Usuário excluído com sucesso.", "success");
-        await loadAdminUsers();
-      } catch (error) {
-        showMessage("adminMessage", error.message);
-      }
-    }
-
-    /* =========================================
-       START
-    ========================================= */
 
     resetTransactionForm();
-
-    if (token) {
-      initializeApp();
-    } else {
-      showLogin();
-    }
+    refreshAll().then(() => navigate("dashboard")).catch(e => alert(e.message));
   </script>
 </body>
 </html>
